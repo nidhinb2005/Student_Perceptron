@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perceptron Learning System - Student Results</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.08)" fill-opacity="1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,144C960,149,1056,139,1152,128C1248,117,1344,107,1392,101.3L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+            background-size: cover;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 2;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .header-section {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-section h1 {
+            font-size: 3em;
+            font-weight: 800;
+            margin-bottom: 12px;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            letter-spacing: -0.5px;
+        }
+
+        .header-section p {
+            font-size: 1.2em;
+            opacity: 0.95;
+            letter-spacing: 0.3px;
+            font-weight: 300;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .form-card {
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+            border: none;
+            background: white;
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+            transition: all 0.3s ease;
+        }
+
+        .form-card:hover {
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+            transform: translateY(-5px);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            color: white;
+            padding: 35px 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        .form-header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 25px;
+            background: white;
+            transform: scaleY(0.5) skewY(-1deg);
+        }
+
+        .form-header h2 {
+            font-size: 1.9em;
+            font-weight: 700;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-header .badge {
+            background: rgba(255, 255, 255, 0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-top: 10px;
+            display: inline-block;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-body {
+            padding: 35px;
+        }
+
+        .form-group-custom {
+            margin-bottom: 25px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group-custom:nth-child(1) { animation-delay: 0.2s; }
+        .form-group-custom:nth-child(2) { animation-delay: 0.3s; }
+        .form-group-custom:nth-child(3) { animation-delay: 0.4s; }
+        .form-group-custom:nth-child(4) { animation-delay: 0.5s; }
+
+        label {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+            display: block;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .hint-text {
+            font-size: 0.8em;
+            color: #a0aec0;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .form-control {
+            border-radius: 12px;
+            border: 2px solid #e5e7eb;
+            padding: 14px 18px;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            background-color: #f8fafc;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 5px rgba(102, 126, 234, 0.15);
+            background-color: white;
+            outline: none;
+            transform: translateY(-2px);
+        }
+
+        .form-control::placeholder {
+            color: #cbd5e0;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 15px 28px;
+            border-radius: 12px;
+            font-size: 1em;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.45);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.65);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+        .btn-submit:active {
+            transform: translateY(-1px);
+        }
+
+        .info-card {
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+            border: none;
+            background: white;
+            padding: 35px;
+            animation: slideUp 0.6s ease-out 0.1s both;
+            transition: all 0.3s ease;
+        }
+
+        .info-card:hover {
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+            transform: translateY(-5px);
+        }
+
+        .info-card h3 {
+            color: #667eea;
+            font-weight: 800;
+            margin-bottom: 30px;
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .info-item {
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+
+        .info-item:hover {
+            padding-left: 5px;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .info-item-label {
+            font-weight: 800;
+            color: #555;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-item-text {
+            color: #666;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+
+        .perceptron-concept {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.12) 0%, rgba(118, 75, 162, 0.12) 100%);
+            border-left: 6px solid #667eea;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 0.95em;
+            line-height: 1.7;
+            transition: all 0.3s ease;
+        }
+
+        .perceptron-concept:hover {
+            border-left: 6px solid #764ba2;
+            transform: translateX(5px);
+        }
+
+        .perceptron-concept strong {
+            color: #667eea;
+            font-size: 1.05em;
+        }
+
+        .neural-visual {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 22px 0;
+            padding: 18px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .neuron {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 0.9em;
+            text-align: center;
+            line-height: 1;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .neuron:hover {
+            transform: scale(1.15);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .arrow {
+            font-size: 1.5em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, #fee 0%, #fee 100%);
+            border: 2px solid #f88;
+            color: #c33;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            display: none;
+            animation: shake 0.4s ease-in-out;
+            box-shadow: 0 5px 15px rgba(255, 136, 136, 0.3);
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); }
+            20%, 40%, 60%, 80% { transform: translateX(8px); }
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .header-section h1 {
+                font-size: 2.2em;
+            }
+
+            .form-body {
+                padding: 25px;
+            }
+
+            .neural-visual {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .arrow {
+                font-size: 1.2em;
+            }
+        }    </style>
+</head>
+<body>
+<div class="main-container">
+    <div class="header-section">
+        <h1>🤖 Perceptron Learning Framework</h1>
+        <p>Master Machine Learning Fundamentals with AI-Powered Student Result Prediction</p>
+    </div>
+
+    <div class="content-wrapper">
+        <!-- Form Section -->
+        <div class="form-card">
+            <div class="form-header">
+                <h2>📋 Predict Your Result</h2>
+                <div class="badge">🚀 AI-Powered Prediction</div>
+            </div>
+            <div class="form-body">
+                <div class="error-message" id="errorMsg"></div>
+                
+                <form action="/result" method="post" onsubmit="return validateForm();">
+                    <div class="form-group-custom">
+                        <label for="roll_no">📚 Roll Number</label>
+                        <input type="text" id="roll_no" name="roll_no" class="form-control" 
+                               placeholder="e.g., 101 or CS2024001" required>
+                        <div class="hint-text">Your unique student identifier</div>
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label for="name">👤 Student Name</label>
+                        <input type="text" id="name" name="name" class="form-control" 
+                               placeholder="Enter your full name" required>
+                        <div class="hint-text">As registered in your record</div>
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label for="marks">📊 Marks Obtained</label>
+                        <input type="number" id="marks" name="marks" class="form-control" 
+                               placeholder="0 - 100" min="0" max="100" required>
+                        <div class="hint-text">Your exam score (out of 100)</div>
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label for="attendance">📈 Attendance %</label>
+                        <input type="number" id="attendance" name="attendance" class="form-control" 
+                               placeholder="0 - 100%" min="0" max="100" required>
+                        <div class="hint-text">Your attendance percentage</div>
+                    </div>
+
+                    <button type="submit" class="btn-submit">🚀 Predict Result</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="info-card">
+            <h3>🧠 What is a Perceptron?</h3>
+            
+            <div class="perceptron-concept">
+                <strong>⚡ Definition:</strong> A perceptron is the simplest artificial neural network that learns binary classifications (Pass/Fail, Yes/No, etc.) using basic mathematical principles.
+            </div>
+
+            <div class="info-item">
+                <div class="info-item-label">⚙️ How It Works</div>
+                <div class="info-item-text">
+                    The perceptron receives multiple inputs, assigns weighted importance to each, combines them, and makes a binary decision based on a threshold value.
+                </div>
+                <div class="neural-visual">
+                    <div class="neuron" title="Marks Input">📊</div>
+                    <div class="arrow">→</div>
+                    <div class="neuron" title="Decision Logic">🧠</div>
+                    <div class="arrow">→</div>
+                    <div class="neuron" title="Output">✅/❌</div>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-item-label">🎯 Training Process</div>
+                <div class="info-item-text">
+                    Our perceptron learns from 15 sample student records, discovering optimal weight patterns for predicting pass/fail outcomes.
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-item-label">🔮 Prediction Factors</div>
+                <div class="info-item-text">
+                    <strong>📚 Marks:</strong> Your exam performance (0-100)<br>
+                    <strong>📅 Attendance:</strong> Your class attendance rate (0-100%)
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-item-label">📌 Mathematical Formula</div>
+                <div class="info-item-text" style="font-family: monospace; background: #f5f5f5; padding: 12px; border-radius: 8px; margin-top: 8px;">
+                    <strong>z = w₁ × (marks/100) + w₂ × (attendance/100) + b</strong><br>
+                    <strong>Output = 1 if z > 0.5, else 0</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function validateForm() {
+        const rollNo = document.getElementById('roll_no').value.trim();
+        const name = document.getElementById('name').value.trim();
+        const marks = parseInt(document.getElementById('marks').value);
+        const attendance = parseInt(document.getElementById('attendance').value);
+        const errorMsg = document.getElementById('errorMsg');
+
+        errorMsg.classList.remove('show');
+
+        if (!rollNo || !name) {
+            showError('⚠️ Please fill in all fields (Roll Number and Name)');
+            return false;
+        }
+
+        if (isNaN(marks) || isNaN(attendance)) {
+            showError('⚠️ Please enter valid numbers for marks and attendance');
+            return false;
+        }
+
+        if (marks < 0 || marks > 100 || attendance < 0 || attendance > 100) {
+            showError('⚠️ Marks and attendance must be between 0 and 100');
+            return false;
+        }
+
+        return true;
+    }
+
+    function showError(message) {
+        const errorMsg = document.getElementById('errorMsg');
+        errorMsg.textContent = message;
+        errorMsg.classList.add('show');
+        errorMsg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+</script>
+</body>
+</html>
